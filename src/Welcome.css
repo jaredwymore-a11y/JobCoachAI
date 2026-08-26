@@ -19,7 +19,6 @@
   color: var(--jc-ink);
 }
 
-/* Left: brand panel */
 .welcome-panel {
   display: flex;
   flex-direction: column;
@@ -85,7 +84,6 @@
   }
 }
 
-/* Right: form panel */
 .welcome-form-panel {
   display: flex;
   align-items: center;

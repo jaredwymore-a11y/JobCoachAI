@@ -2,9 +2,6 @@ import { useEffect, useState, FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Welcome.css";
 
-// Rotates through opening lines of a cover letter, typed out one character
-// at a time — this is the page's signature moment, standing in for what
-// JobCoach actually helps a user write.
 const COVER_LETTER_LINES = [
   "Dear Hiring Manager,",
   "I'm writing to express my interest in the Senior Analyst role.",
@@ -26,7 +23,6 @@ function useTypewriter(lines: string[]) {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    // Respect reduced-motion: show the first line as static text, no animation.
     if (prefersReducedMotion) {
       setText(lines[0]);
       return;
