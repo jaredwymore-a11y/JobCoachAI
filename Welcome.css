@@ -1,0 +1,235 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+:root {
+  --jc-ink: #16213d;
+  --jc-slate: #5b6472;
+  --jc-border: #e4e6eb;
+  --jc-brass: #b08556;
+  --jc-paper: #ffffff;
+  --jc-panel: #f7f7f5;
+  --jc-error: #b3423a;
+}
+
+.welcome-page {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh;
+  background: var(--jc-paper);
+  font-family: "Inter", sans-serif;
+  color: var(--jc-ink);
+}
+
+/* Left: brand panel */
+.welcome-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 4.5rem;
+  background: var(--jc-ink);
+  color: var(--jc-paper);
+}
+
+.welcome-eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--jc-brass);
+  margin: 0 0 1.5rem;
+}
+
+.welcome-headline {
+  font-family: "Fraunces", serif;
+  font-weight: 600;
+  font-size: 3.4rem;
+  line-height: 1.05;
+  margin: 0 0 1.5rem;
+}
+
+.welcome-subhead {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #cfd3de;
+  max-width: 30ch;
+  margin: 0 0 3rem;
+}
+
+.welcome-typewriter {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.95rem;
+  color: #e8e6df;
+  border-left: 2px solid var(--jc-brass);
+  padding-left: 1rem;
+  min-height: 1.6rem;
+}
+
+.welcome-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1rem;
+  margin-left: 2px;
+  background: var(--jc-brass);
+  vertical-align: -2px;
+  animation: welcome-blink 1s steps(1) infinite;
+}
+
+@keyframes welcome-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-cursor {
+    animation: none;
+  }
+}
+
+/* Right: form panel */
+.welcome-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  background: var(--jc-panel);
+}
+
+.welcome-form-card {
+  width: 100%;
+  max-width: 380px;
+}
+
+.welcome-form-title {
+  font-family: "Fraunces", serif;
+  font-weight: 600;
+  font-size: 1.6rem;
+  margin: 0 0 1.75rem;
+}
+
+.welcome-label {
+  display: block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jc-slate);
+  margin: 1.1rem 0 0.4rem;
+}
+
+.welcome-input {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--jc-ink);
+  background: var(--jc-paper);
+  border: 1px solid var(--jc-border);
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.welcome-input:focus-visible {
+  outline: 2px solid var(--jc-brass);
+  outline-offset: 1px;
+}
+
+.welcome-error {
+  font-size: 0.85rem;
+  color: var(--jc-error);
+  margin: 0.9rem 0 0;
+}
+
+.welcome-primary-button {
+  width: 100%;
+  margin-top: 1.75rem;
+  padding: 0.75rem 1rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--jc-paper);
+  background: var(--jc-ink);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.welcome-primary-button:hover:not(:disabled) {
+  background: #223056;
+}
+
+.welcome-primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.welcome-primary-button:focus-visible {
+  outline: 2px solid var(--jc-brass);
+  outline-offset: 2px;
+}
+
+.welcome-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 2rem 0 1.25rem;
+  color: var(--jc-slate);
+  font-size: 0.82rem;
+}
+
+.welcome-divider::before,
+.welcome-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--jc-border);
+}
+
+.welcome-secondary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.welcome-secondary-button {
+  display: block;
+  text-align: center;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--jc-ink);
+  text-decoration: none;
+  background: var(--jc-paper);
+  border: 1px solid var(--jc-border);
+  border-radius: 6px;
+}
+
+.welcome-secondary-button:hover {
+  border-color: var(--jc-brass);
+}
+
+.welcome-ghost-button {
+  display: block;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  color: var(--jc-slate);
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .welcome-page {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-panel {
+    padding: 3rem 2rem;
+  }
+
+  .welcome-headline {
+    font-size: 2.4rem;
+  }
+
+  .welcome-form-panel {
+    padding: 2.5rem 1.5rem;
+  }
+}
