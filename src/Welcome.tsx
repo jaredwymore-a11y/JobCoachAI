@@ -1,5 +1,6 @@
 import { useEffect, useState, FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { loginUser, resetPassword } from "./localStore";
 import "./Welcome.css";
 
 const COVER_LETTER_LINES = [
@@ -63,6 +64,9 @@ export default function Welcome() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [temporaryPassword, setTemporaryPassword] = useState<string | null>(null);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -74,31 +78,30 @@ export default function Welcome() {
     }
 
     setIsSubmitting(true);
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/auth/login`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        }
-      );
-
-      if (!response.ok) {
-        const data = await response.json().catch(() => null);
-        setError(data?.message ?? "That email and password don't match.");
-        return;
-      }
-
-      const { token } = await response.json();
-      localStorage.setItem("jobcoach_token", token);
-      navigate("/job-board");
-    } catch {
-      setError("Couldn't reach JobCoach. Check your connection and try again.");
-    } finally {
+    const result = loginUser(email, password);
+    if (!result.ok) {
+      setError(result.message);
       setIsSubmitting(false);
+      return;
     }
+
+    navigate("/job-board");
   };
+
+  const handleReset = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    const password = resetPassword(resetEmail);
+    if (!password) {
+      setError("No local account was found for that email.");
+      return;
+    }
+    setTemporaryPassword(password);
+  };
+
+  if (temporaryPassword) {
+    return <div className="welcome-page welcome-single-page"><section className="welcome-form-panel"><div className="welcome-form-card"><h1 className="welcome-form-title">Temporary password ready</h1><p className="welcome-form-copy">Your local reset password for {resetEmail} is shown below. Change it before continuing.</p><div className="temporary-password">{temporaryPassword}</div><button className="welcome-primary-button" onClick={() => navigate(`/change-password?email=${encodeURIComponent(resetEmail)}`)}>Change password</button></div></section></div>;
+  }
 
   return (
     <div className="welcome-page">
@@ -124,7 +127,7 @@ export default function Welcome() {
         <div className="welcome-form-card">
           <h2 className="welcome-form-title">Log in</h2>
 
-          <form onSubmit={handleLogin} noValidate>
+          {!isResetting && <form onSubmit={handleLogin} noValidate>
             <label className="welcome-label" htmlFor="email">
               Email
             </label>
@@ -164,7 +167,17 @@ export default function Welcome() {
             >
               {isSubmitting ? "Logging in…" : "Log in"}
             </button>
-          </form>
+          </form>}
+
+          {isResetting && <form onSubmit={handleReset} noValidate>
+            <label className="welcome-label" htmlFor="reset-email">Account email</label>
+            <input id="reset-email" type="email" className="welcome-input" value={resetEmail} onChange={(event) => setResetEmail(event.target.value)} autoComplete="email" placeholder="you@example.com" />
+            {error && <p className="welcome-error" role="alert">{error}</p>}
+            <button type="submit" className="welcome-primary-button">Show temporary password</button>
+          </form>}
+
+          {!isResetting && <button type="button" className="welcome-forgot-button" onClick={() => { setError(null); setIsResetting(true); }}>Forgot password?</button>}
+          {isResetting && <button type="button" className="welcome-forgot-button" onClick={() => { setError(null); setIsResetting(false); }}>Back to log in</button>}
 
           <div className="welcome-divider">
             <span>New to JobCoach?</span>
