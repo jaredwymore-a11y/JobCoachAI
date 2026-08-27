@@ -168,6 +168,42 @@
   outline-offset: 1px;
 }
 
+.password-input-wrapper {
+  position: relative;
+}
+
+.password-input {
+  padding-right: 3rem;
+}
+
+.password-visibility-button {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  padding: 0;
+  transform: translateY(-50%);
+  color: var(--jc-slate);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.password-visibility-button:hover,
+.password-visibility-button:focus-visible {
+  color: var(--jc-ink);
+}
+
+.password-visibility-button:focus-visible {
+  outline: 2px solid var(--jc-brass);
+  outline-offset: 2px;
+}
+
 .welcome-error {
   font-size: 0.85rem;
   color: var(--jc-error);
@@ -630,6 +666,13 @@
   gap: 0.75rem;
   color: var(--jc-slate);
   font-size: 0.78rem;
+}
+
+.experience-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 .experience-card-heading .welcome-secondary-button {
