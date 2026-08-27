@@ -71,6 +71,8 @@ function parseExperience(text: string, template?: ResumeExperience) {
 
 const emptyParsed: ParsedResume = { fullName: "", email: "", phone: "", summary: "", skills: "", experience: "", education: "", other: "", experiences: [] };
 
+const JOB_TYPES = ["Software Developer", "Frontend Developer", "Backend Developer", "Data Analyst", "Project Manager", "Operations Manager", "Warehouse Team Lead", "Customer Support", "Other"];
+
 export default function ParsedResumePage() {
   const navigate = useNavigate();
   const session = getSession();
@@ -90,6 +92,7 @@ export default function ParsedResumePage() {
     summary: stored?.summary || readSection(resumeText, "professional summary|summary"),
     skills: stored?.skills || readSection(resumeText, "technical\\s+skills|skills"),
     experience: stored?.experience || readExperience(resumeText),
+    education: stored?.education || readSection(resumeText, "education|education and training"),
   };
   const [parsed, setParsed] = useState<ParsedResume>(initial);
   const [experiences, setExperiences] = useState<ResumeExperience[]>(initial.experiences?.length ? initial.experiences : parseExperience(initial.experience));
@@ -118,6 +121,20 @@ export default function ParsedResumePage() {
       return updated;
     });
   };
+  const removeJob = (index: number) => {
+    setExperiences((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    setCorrectedJobs((current) => new Set([...current].filter((itemIndex) => itemIndex !== index).map((itemIndex) => itemIndex > index ? itemIndex - 1 : itemIndex)));
+    setPreviousExperiences(null);
+    setSaved(false);
+  };
+  const updateExperience = (index: number, changes: Partial<ResumeExperience>) => {
+    setExperiences((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, ...changes } : item));
+    setSaved(false);
+  };
+  const addJob = () => {
+    setExperiences((items) => [...items, { title: "", company: "", dates: "", details: "", jobType: "", similarJobTypes: [] }]);
+    setSaved(false);
+  };
   const save = () => {
     const updated = { ...parsed, experiences, experience: experiences.map((job) => [job.title, job.company, job.dates, job.details].filter(Boolean).join("\n")).join("\n\n") };
     saveParsedResume(user.email, updated);
@@ -135,16 +152,20 @@ export default function ParsedResumePage() {
         <section className="parsed-resume-fields">
           {fields.map(([field, label, placeholder]) => <label className="parsed-field" key={field}>{label}{field === "fullName" || field === "email" || field === "phone" ? <input className="welcome-input" type={field === "email" ? "email" : "text"} value={parsed[field]} onChange={(event) => update(field, event.target.value)} placeholder={placeholder} /> : <textarea className="welcome-textarea" value={parsed[field]} onChange={(event) => update(field, event.target.value)} placeholder={placeholder} />}</label>)}
           <div className="parsed-experiences">
-            <div className="parsed-section-heading"><span className="parsed-field-label">Professional experience</span><button className="welcome-secondary-button" onClick={() => setExperiences((items) => [...items, { title: "", company: "", dates: "", details: "" }])}>Add another job</button></div>
+            <div className="parsed-section-heading"><span className="parsed-field-label">Professional experience</span></div>
+            <button className="welcome-secondary-button add-job-button" onClick={addJob}>Add another job</button>
             {experiences.length === 0 && <p className="file-status">No Description-delimited jobs were detected. Add each position manually.</p>}
             {experiences.map((experience, index) => <fieldset className="experience-card" key={index}>
               <legend>Job {index + 1}</legend>
-              <div className="experience-card-heading"><span>{correctedJobs.has(index) ? "Job marked correct" : "Correct this job, then refresh the others"}</span><div className="experience-card-actions"><button className="welcome-secondary-button" onClick={() => reparseRemaining(index)}>Reparse remaining jobs</button><button className="welcome-secondary-button" onClick={() => markJobCorrect(index)} disabled={correctedJobs.has(index)}>{correctedJobs.has(index) ? "Job correct" : "Mark job correct"}</button></div></div>
-              <input className="welcome-input" value={experience.company} onChange={(event) => setExperiences((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, company: event.target.value } : item))} placeholder="Company" />
-              <input className="welcome-input" value={experience.title} onChange={(event) => setExperiences((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, title: event.target.value } : item))} placeholder="Job title" />
-              <input className="welcome-input" value={experience.dates} onChange={(event) => setExperiences((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, dates: event.target.value } : item))} placeholder="Dates" />
-              <textarea className="welcome-textarea" value={experience.details} onChange={(event) => setExperiences((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, details: event.target.value } : item))} placeholder="Bulleted responsibilities, accomplishments, and results" />
+              <div className="experience-card-heading"><span>{correctedJobs.has(index) ? "Job marked correct" : "Correct this job, then refresh the others"}</span><div className="experience-card-actions"><button className="welcome-secondary-button" onClick={() => reparseRemaining(index)}>Reparse remaining jobs</button><button className="welcome-secondary-button" onClick={() => markJobCorrect(index)} disabled={correctedJobs.has(index)}>{correctedJobs.has(index) ? "Job correct" : "Mark job correct"}</button><button className="welcome-secondary-button" onClick={() => removeJob(index)}>Remove job</button></div></div>
+              <input className="welcome-input" value={experience.company} onChange={(event) => updateExperience(index, { company: event.target.value })} placeholder="Company" />
+              <input className="welcome-input" value={experience.title} onChange={(event) => updateExperience(index, { title: event.target.value })} placeholder="Job title" />
+              <input className="welcome-input" value={experience.dates} onChange={(event) => updateExperience(index, { dates: event.target.value })} placeholder="Dates" />
+              <label className="experience-type-field">Job type<select className="welcome-input" value={experience.jobType ?? ""} onChange={(event) => updateExperience(index, { jobType: event.target.value })}><option value="">Select a job type</option>{JOB_TYPES.map((jobType) => <option key={jobType} value={jobType}>{jobType}</option>)}</select></label>
+              <fieldset className="similar-job-types"><legend>Similar job types</legend>{JOB_TYPES.filter((jobType) => jobType !== experience.jobType).map((jobType) => <label key={jobType}><input type="checkbox" checked={experience.similarJobTypes?.includes(jobType) ?? false} onChange={(event) => updateExperience(index, { similarJobTypes: event.target.checked ? [...(experience.similarJobTypes ?? []), jobType] : (experience.similarJobTypes ?? []).filter((item) => item !== jobType) })} />{jobType}</label>)}</fieldset>
+              <textarea className="welcome-textarea" value={experience.details} onChange={(event) => updateExperience(index, { details: event.target.value })} placeholder="Bulleted responsibilities, accomplishments, and results" />
             </fieldset>)}
+            <button className="welcome-secondary-button add-job-button" onClick={addJob}>Add another job</button>
           </div>
         </section>
         <div className="parsed-resume-actions"><button className="welcome-primary-button dashboard-action" onClick={save}>{saved ? "Saved" : "Save parsed resume"}</button>{previousExperiences && <button className="welcome-secondary-button" onClick={undoReparse}>Undo reparse</button>}</div>

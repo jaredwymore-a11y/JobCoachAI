@@ -675,6 +675,52 @@
   gap: 0.5rem;
 }
 
+.experience-type-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: var(--jc-slate);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.similar-job-types {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.5rem 0.85rem;
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--jc-border);
+  border-radius: 6px;
+}
+
+.similar-job-types legend {
+  width: 100%;
+  padding: 0;
+  color: var(--jc-slate);
+  font-size: 0.72rem;
+}
+
+.similar-job-types label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--jc-slate);
+  font-family: "Inter", sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.add-job-button {
+  width: fit-content;
+  margin: 0 0 1rem;
+  cursor: pointer;
+}
+
 .experience-card-heading .welcome-secondary-button {
   cursor: pointer;
   white-space: nowrap;

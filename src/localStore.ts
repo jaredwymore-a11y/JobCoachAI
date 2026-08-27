@@ -39,6 +39,8 @@ export type ResumeExperience = {
   company: string;
   dates: string;
   details: string;
+  jobType?: string;
+  similarJobTypes?: string[];
 };
 
 const USERS_KEY = "jobcoach_users";
